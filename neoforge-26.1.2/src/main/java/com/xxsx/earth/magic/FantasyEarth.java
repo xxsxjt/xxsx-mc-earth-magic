@@ -249,6 +249,7 @@ public class FantasyEarth {
 
     public FantasyEarth(IEventBus modBus) {
         registerLegacyAliases();
+        MagicEnergyBridge.register();
         DATA_COMPONENTS.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);

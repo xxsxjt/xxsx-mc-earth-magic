@@ -4,7 +4,7 @@ license="AGPL-3.0-only"
 
 [[mods]]
 modId="earth_magic"
-version="0.8.0"
+version="0.8.1"
 displayName="地球：魔法学 (Earth: Magic)"
 logoFile="logo.png"
 description='''
@@ -53,14 +53,14 @@ side="BOTH"
 [[dependencies.earth_magic]]
 modId="earth_lore"
 type="required"
-versionRange="[0.1.0,)"
+versionRange="[0.2.0,)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.earth_magic]]
 modId="earth_core"
-type="optional"
-versionRange="[0.1.16,)"
+type="required"
+versionRange="[0.7.0,)"
 ordering="AFTER"
 side="BOTH"
 
