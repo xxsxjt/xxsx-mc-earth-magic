@@ -8,7 +8,7 @@
     },
     {
       "any": [
-        "earth_core:che/inorganic_chemistry",
+        "earth_core:che/matter_basics",
         "earth_magic:mag/aether_sensing"
       ]
     }

@@ -8,7 +8,7 @@
     },
     {
       "any": [
-        "earth_core:geo/lapidary",
+        "earth_core:geo/geology_basics",
         "earth_magic:mag/aether_sensing"
       ]
     }
