@@ -16,6 +16,9 @@ import net.minecraft.world.item.Items;
 import java.util.List;
 import java.util.Optional;
 
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
+
+@IPNPlayerSideOnly
 public class MagicMachineScreen extends AbstractContainerScreen<MagicMachineMenu> {
     private static final int INVENTORY_TOP = 84;
     private static final int WARNING = 0xFFE07A55;

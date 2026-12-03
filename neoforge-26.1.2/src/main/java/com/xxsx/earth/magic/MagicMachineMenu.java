@@ -13,6 +13,9 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
+
+@IPNPlayerSideOnly
 public class MagicMachineMenu extends AbstractContainerMenu {
     public static final int BUTTON_REDSTONE_ALWAYS = 0;
     public static final int BUTTON_REDSTONE_REQUIRE_SIGNAL = 1;
