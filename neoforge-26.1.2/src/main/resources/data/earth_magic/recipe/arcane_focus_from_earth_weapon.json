@@ -8,7 +8,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "equipment",
   "ingredients": [
-    "earth_core:iron_sword",
+    "earth_core:auriferous_quartz_vein",
     "earth_magic:aether_shard",
     "earth_magic:arcane_dust"
   ],

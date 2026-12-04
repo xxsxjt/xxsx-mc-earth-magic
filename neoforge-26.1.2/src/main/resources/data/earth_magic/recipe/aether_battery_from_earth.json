@@ -15,7 +15,7 @@
   "key": {
     "C": "earth_magic:aether_crystal",
     "P": "earth_magic:rune_copper_plate",
-    "E": "earth_core:copper_power_cable"
+    "E": "earth_core:chalcopyrite_ore"
   },
   "result": {
     "id": "earth_magic:aether_battery",
