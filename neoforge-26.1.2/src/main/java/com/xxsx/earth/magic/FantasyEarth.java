@@ -266,6 +266,7 @@ public class FantasyEarth {
         NeoForge.EVENT_BUS.addListener(FantasyLoreIntegration::onLoreLearned);
         NeoForge.EVENT_BUS.addListener(ArcanaPassiveEffects::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(ArcanaPassiveEffects::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(MagicStage5Compat::onOutgoingForgedBladeHit);
         NeoForge.EVENT_BUS.addListener(ArcanaPassiveEffects::onFall);
         NeoForge.EVENT_BUS.addListener(ArcanaPassiveEffects::onBreathe);
         NeoForge.EVENT_BUS.addListener(MagicSettlementCatalog::register);
