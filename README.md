@@ -1,3 +1,5 @@
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 # Fantasy Earth / 魔幻地球
 
 `Fantasy Earth` is an independently playable fantasy mod. Its public identity, workspace, artifacts and primary namespace are unified as `Fantasy Earth / 魔幻地球` and `earth_magic`. Legacy `earth_online_magic` registry ids and `earth_online_arcana.*` player data are retained only as migration inputs.
@@ -127,3 +129,11 @@ cd neoforge-26.1.2
 ## License
 
 This project is licensed under `AGPL-3.0-only`. See [LICENSE](LICENSE) for the complete terms.
+
+## Governance & Compliance
+
+- [NOTICE.md](./NOTICE.md) — Original authorship, public API/format references & non-affiliation notice
+- [CONTRIBUTING.md](./CONTRIBUTING.md) — Contribution & bilingual documentation guidelines
+- [SECURITY.md](./SECURITY.md) — Security policy & issue reporting
+- [CHANGELOG.md](./CHANGELOG.md) — Version history
+- [LICENSE](./LICENSE) — GNU AGPLv3
