@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " P ",
+    "GCG",
+    " L "
+  ],
+  "key": {
+    "P": "earth_magic:rune_copper_plate",
+    "G": "earth_magic:rune_guard",
+    "C": "earth_magic:runic_watcher_core",
+    "L": "earth_magic:aether_lens"
+  },
+  "result": {
+    "id": "earth_magic:arcane_aegis_talisman",
+    "count": 1
+  }
+}

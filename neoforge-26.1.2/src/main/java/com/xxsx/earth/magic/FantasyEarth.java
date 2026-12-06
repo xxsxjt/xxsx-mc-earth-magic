@@ -200,6 +200,11 @@ public class FantasyEarth {
     public static final DeferredItem<ArcaneResearchNotesItem> ARCANE_RESEARCH_NOTES = ITEMS.registerItem("arcane_research_notes",
             ArcaneResearchNotesItem::new, props -> props.stacksTo(1));
     public static final DeferredItem<Item> ARCANE_DUST = materialItem("arcane_dust", "tooltip.earth_magic.arcane_dust");
+    public static final DeferredItem<Item> RUNIC_WATCHER_CORE = materialItemStacksTo("runic_watcher_core", "tooltip.earth_magic.runic_watcher_core", 16);
+    public static final DeferredItem<RunicWatcherLoop.ArcaneAegisTalismanItem> ARCANE_AEGIS_TALISMAN = ITEMS.registerItem(
+            "arcane_aegis_talisman", RunicWatcherLoop.ArcaneAegisTalismanItem::new, props -> props.stacksTo(1));
+    public static final DeferredItem<RunicWatcherLoop.LeylineFocusCrystalItem> LEYLINE_FOCUS_CRYSTAL = ITEMS.registerItem(
+            "leyline_focus_crystal", RunicWatcherLoop.LeylineFocusCrystalItem::new, props -> props.stacksTo(1));
     public static final DeferredItem<Item> RUNE_INK = materialItem("rune_ink", "tooltip.earth_magic.rune_ink");
     public static final DeferredItem<Item> RITUAL_CHALK = materialItem("ritual_chalk", "tooltip.earth_magic.ritual_chalk");
     public static final DeferredItem<Item> CRYSTALLIZED_MANA_SALT = manaItem("crystallized_mana_salt", "tooltip.earth_magic.crystallized_mana_salt", 22.0D);
@@ -267,12 +272,16 @@ public class FantasyEarth {
         NeoForge.EVENT_BUS.addListener(ArcanaPassiveEffects::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(ArcanaPassiveEffects::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(MagicStage5Compat::onOutgoingForgedBladeHit);
+        NeoForge.EVENT_BUS.addListener(RunicWatcherLoop::onLivingIncomingDamage);
         NeoForge.EVENT_BUS.addListener(ArcanaPassiveEffects::onFall);
         NeoForge.EVENT_BUS.addListener(ArcanaPassiveEffects::onBreathe);
         NeoForge.EVENT_BUS.addListener(MagicSettlementCatalog::register);
         NeoForge.EVENT_BUS.addListener(SpellGraphLoader::register);
         TAB_ITEMS.add(FIELD_ARCANE_NOTEBOOK);
         TAB_ITEMS.add(ARCANE_INITIATION_NOTES);
+        TAB_ITEMS.add(RUNIC_WATCHER_CORE);
+        TAB_ITEMS.add(ARCANE_AEGIS_TALISMAN);
+        TAB_ITEMS.add(LEYLINE_FOCUS_CRYSTAL);
         TAB_ITEMS.add(ARCANE_BODY_WARD_NOTES);
         TAB_ITEMS.add(ARCANE_BREATH_WARD_NOTES);
         TAB_ITEMS.add(EVOCATION_NOTES);

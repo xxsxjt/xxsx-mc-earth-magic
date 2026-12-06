@@ -407,5 +407,15 @@
   "lore.earth_magic.mag.aether_sensing": "Aether Material Sensing",
   "lore.earth_magic.mag.aether_sensing.desc": "Discern mineral, jade and alchemical properties directly through aether resonance without external sciences.",
   "lore.earth_magic.mag.magic_mastery": "Magic Mastery",
-  "lore.earth_magic.mag.magic_mastery.desc": "Master all six arcane schools, jade runes, gem socketing and constructs to unlock heirloom-grade magic creations."
+  "lore.earth_magic.mag.magic_mastery.desc": "Master all six arcane schools, jade runes, gem socketing and constructs to unlock heirloom-grade magic creations.",
+  "item.earth_magic.runic_watcher_core": "Runic Watcher Core",
+  "item.earth_magic.arcane_aegis_talisman": "Arcane Aegis Talisman",
+  "item.earth_magic.leyline_focus_crystal": "Leyline Focus Crystal",
+  "tooltip.earth_magic.runic_watcher_core": "Boss core from Runic Watchers. Crafts Arcane Aegis Talisman & Leyline Focus Crystal.",
+  "message.earth_magic.watcher_shell_shattered": "Runic Shell shattered! Watcher is vulnerable (+50% dmg) for 10s!",
+  "message.earth_magic.watcher_shell_hint": "Runic Shell resists mundane hits! Shatter it with Arcane Focus, Aether-quenched blades, or a critical strike!",
+  "message.earth_magic.aegis_rescue_triggered": "Arcane Aegis Talisman consumed 40 Mana to ward off a fatal blow!",
+  "message.earth_magic.aegis_ward_activated": "Arcane Aegis Ward raised — enemies repelled!",
+  "message.earth_magic.not_enough_mana_talisman": "Requires 35 Mana to activate Arcane Aegis Talisman.",
+  "message.earth_magic.leyline_surge": "Leyline Focus Crystal surged +80 Mana & Arcane Haste!"
 }

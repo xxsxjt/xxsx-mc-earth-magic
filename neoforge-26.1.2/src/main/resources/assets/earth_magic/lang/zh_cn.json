@@ -407,5 +407,15 @@
   "lore.earth_magic.mag.aether_sensing": "以太辨物（自研）",
   "lore.earth_magic.mag.aether_sensing.desc": "不借助地质与化学体系，直接凭以太谐振辨析矿石、玉石与药剂反应。",
   "lore.earth_magic.mag.magic_mastery": "魔法精研",
-  "lore.earth_magic.mag.magic_mastery.desc": "贯通六大学派、玉质符文、宝石镶嵌与构装仪式，解锁魔法学传世品质。"
+  "lore.earth_magic.mag.magic_mastery.desc": "贯通六大学派、玉质符文、宝石镶嵌与构装仪式，解锁魔法学传世品质。",
+  "item.earth_magic.runic_watcher_core": "符文守望核心",
+  "item.earth_magic.arcane_aegis_talisman": "奥术秘盾护符",
+  "item.earth_magic.leyline_focus_crystal": "魔网聚焦晶核",
+  "tooltip.earth_magic.runic_watcher_core": "击败符文守望者的专属核心，可合成奥术秘盾护符与魔网聚焦晶核。",
+  "message.earth_magic.watcher_shell_shattered": "符文护壳已击碎！守望者进入 10 秒易伤状态（伤害 +50%）！",
+  "message.earth_magic.watcher_shell_hint": "符文护壳削减了常规伤害！请使用奥术法杖、以太淬火兵器或跳劈暴击破甲！",
+  "message.earth_magic.aegis_rescue_triggered": "奥术秘盾护符消耗 40 点魔力抵挡了致命伤害！",
+  "message.earth_magic.aegis_ward_activated": "奥术秘盾已展开，击退周围敌人！",
+  "message.earth_magic.not_enough_mana_talisman": "激活奥术秘盾护符需要至少 35 点魔力。",
+  "message.earth_magic.leyline_surge": "魔网聚焦晶核涌出 +80 魔力与奥术急迫！"
 }

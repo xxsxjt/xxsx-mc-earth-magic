@@ -6,6 +6,21 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "name": "earth_magic:runic_watcher_core",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
           "name": "earth_magic:arcane_dust",
           "functions": [
             {
@@ -38,7 +53,7 @@
           "conditions": [
             {
               "condition": "minecraft:random_chance",
-              "chance": 0.22
+              "chance": 0.35
             }
           ]
         }
