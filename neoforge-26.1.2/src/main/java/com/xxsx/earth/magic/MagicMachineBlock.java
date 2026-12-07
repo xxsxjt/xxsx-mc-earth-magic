@@ -237,6 +237,22 @@ public class MagicMachineBlock extends Block implements EntityBlock {
         recipes.add(r("construct_awakening", Kind.RITUAL_PEDESTAL,
                 item(FantasyEarth.INSCRIBED_RITUAL_CORE::get, 1), item(FantasyEarth.RUNE_GUARD::get, 2),
                 50, 200, out(FantasyEarth.CONSTRUCT_CORE::get, 1)));
+        // Stage 9: High-tier arcane crafting moved out of wooden 3x3 table into dedicated facilities
+        recipes.add(r("spell_scroll_inscription", Kind.RUNE_CARVING_TABLE,
+                item(() -> Items.PAPER, 1), item(FantasyEarth.RUNE_INK::get, 1),
+                24, 100, 0, 6, out(FantasyEarth.SPELL_SCROLL::get, 1)));
+        recipes.add(r("aether_battery_assembly", Kind.RUNE_CARVING_TABLE,
+                item(FantasyEarth.RUNE_COPPER_PLATE::get, 2), item(FantasyEarth.AETHER_CRYSTAL::get, 1),
+                36, 160, 0, 8, out(FantasyEarth.AETHER_BATTERY_ITEM::get, 1)));
+        recipes.add(r("arcane_focus_carving", Kind.RUNE_CARVING_TABLE,
+                item(FantasyEarth.JADE_FOCUS_HOUSING::get, 1), item(FantasyEarth.AETHER_CRYSTAL::get, 1),
+                42, 180, 0, 10, out(FantasyEarth.ARCANE_FOCUS_ITEM::get, 1)));
+        recipes.add(r("arcane_aegis_consecration", Kind.RITUAL_PEDESTAL,
+                item(FantasyEarth.RUNIC_WATCHER_CORE::get, 1), item(FantasyEarth.RUNE_GUARD::get, 2),
+                55, 240, out(FantasyEarth.ARCANE_AEGIS_TALISMAN::get, 1)));
+        recipes.add(r("leyline_focus_attunement", Kind.RITUAL_PEDESTAL,
+                item(FantasyEarth.RUNIC_WATCHER_CORE::get, 1), item(FantasyEarth.AETHER_CRYSTAL::get, 2),
+                58, 240, out(FantasyEarth.LEYLINE_FOCUS_CRYSTAL::get, 1)));
         return List.copyOf(recipes);
     }
 

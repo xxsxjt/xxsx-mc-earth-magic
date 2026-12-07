@@ -417,5 +417,10 @@
   "message.earth_magic.aegis_rescue_triggered": "奥术秘盾护符消耗 40 点魔力抵挡了致命伤害！",
   "message.earth_magic.aegis_ward_activated": "奥术秘盾已展开，击退周围敌人！",
   "message.earth_magic.not_enough_mana_talisman": "激活奥术秘盾护符需要至少 35 点魔力。",
-  "message.earth_magic.leyline_surge": "魔网聚焦晶核涌出 +80 魔力与奥术急迫！"
+  "message.earth_magic.leyline_surge": "魔网聚焦晶核涌出 +80 魔力与奥术急迫！",
+  "recipe.earth_magic.machine.spell_scroll_inscription": "符文刻录：纸张与符文墨水铭刻法术卷轴",
+  "recipe.earth_magic.machine.aether_battery_assembly": "符文刻录：符文铜片与以太结晶封装以太蓄电池",
+  "recipe.earth_magic.machine.arcane_focus_carving": "符文刻录：玉质法杖壳与以太结晶雕琢奥术法器",
+  "recipe.earth_magic.machine.arcane_aegis_consecration": "仪式祝圣：守望者核心与守护符文凝结奥术庇护符",
+  "recipe.earth_magic.machine.leyline_focus_attunement": "仪式调谐：守望者核心与以太结晶共鸣地脉聚焦晶"
 }

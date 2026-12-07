@@ -417,5 +417,10 @@
   "message.earth_magic.aegis_rescue_triggered": "Arcane Aegis Talisman consumed 40 Mana to ward off a fatal blow!",
   "message.earth_magic.aegis_ward_activated": "Arcane Aegis Ward raised — enemies repelled!",
   "message.earth_magic.not_enough_mana_talisman": "Requires 35 Mana to activate Arcane Aegis Talisman.",
-  "message.earth_magic.leyline_surge": "Leyline Focus Crystal surged +80 Mana & Arcane Haste!"
+  "message.earth_magic.leyline_surge": "Leyline Focus Crystal surged +80 Mana & Arcane Haste!",
+  "recipe.earth_magic.machine.spell_scroll_inscription": "Rune Carving: Inscribe Spell Scroll from Paper & Rune Ink",
+  "recipe.earth_magic.machine.aether_battery_assembly": "Rune Carving: Assemble Aether Battery from Rune Copper Plates & Aether Crystal",
+  "recipe.earth_magic.machine.arcane_focus_carving": "Rune Carving: Carve Arcane Focus from Jade Housing & Aether Crystal",
+  "recipe.earth_magic.machine.arcane_aegis_consecration": "Ritual Pedestal: Consecrate Arcane Aegis Talisman from Watcher Core & Guard Runes",
+  "recipe.earth_magic.machine.leyline_focus_attunement": "Ritual Pedestal: Attune Leyline Focus Crystal from Watcher Core & Aether Crystals"
 }

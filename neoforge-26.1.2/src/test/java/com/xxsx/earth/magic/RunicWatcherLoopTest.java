@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RunicWatcherLoopTest {
+
     @Test
     void runicShellCounterplayMathWorks() {
         var mundane = RunicWatcherLoop.evaluateWatcherDamage(10.0F, false, false);
@@ -32,13 +33,28 @@ class RunicWatcherLoopTest {
     }
 
     @Test
-    void runicWatcherDropsCoreAndCoreHasDownstreamRecipes() throws Exception {
+    void runicWatcherDropsCoreAndHighTierRelicsUseDedicatedFacilities() throws Exception {
         Path res = Path.of("src/main/resources");
         String loot = Files.readString(res.resolve("data/earth_magic/loot_table/entities/runic_watcher.json"));
         assertTrue(loot.contains("earth_magic:runic_watcher_core"));
-        String talisman = Files.readString(res.resolve("data/earth_magic/recipe/arcane_aegis_talisman.json"));
-        assertTrue(talisman.contains("earth_magic:runic_watcher_core"));
-        String crystal = Files.readString(res.resolve("data/earth_magic/recipe/leyline_focus_crystal.json"));
-        assertTrue(crystal.contains("earth_magic:runic_watcher_core"));
+
+        // Stage 9: Wooden 3x3 crafting table shortcuts removed; moved into Rune Carving Table & Ritual Pedestal
+        assertFalse(Files.exists(res.resolve("data/earth_magic/recipe/arcane_aegis_talisman.json")));
+        assertFalse(Files.exists(res.resolve("data/earth_magic/recipe/leyline_focus_crystal.json")));
+        assertFalse(Files.exists(res.resolve("data/earth_magic/recipe/arcane_focus.json")));
+        assertFalse(Files.exists(res.resolve("data/earth_magic/recipe/spell_scroll.json")));
+        assertFalse(Files.exists(res.resolve("data/earth_magic/recipe/arcane_dust.json")));
+
+        // Zero survival softlock: starter tables use amethyst_shard
+        String alchemy = Files.readString(res.resolve("data/earth_magic/recipe/alchemy_table.json"));
+        assertTrue(alchemy.contains("minecraft:amethyst_shard"));
+        String carving = Files.readString(res.resolve("data/earth_magic/recipe/rune_carving_table.json"));
+        assertTrue(carving.contains("minecraft:amethyst_shard"));
+
+        String machineSrc = Files.readString(Path.of("src/main/java/com/xxsx/earth/magic/MagicMachineBlock.java"));
+        assertTrue(machineSrc.contains("arcane_aegis_consecration"));
+        assertTrue(machineSrc.contains("leyline_focus_attunement"));
+        assertTrue(machineSrc.contains("arcane_focus_carving"));
+        assertTrue(machineSrc.contains("spell_scroll_inscription"));
     }
 }
