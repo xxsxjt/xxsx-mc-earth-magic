@@ -422,5 +422,17 @@
   "recipe.earth_magic.machine.aether_battery_assembly": "符文刻录：符文铜片与以太结晶封装以太蓄电池",
   "recipe.earth_magic.machine.arcane_focus_carving": "符文刻录：玉质法杖壳与以太结晶雕琢奥术法器",
   "recipe.earth_magic.machine.arcane_aegis_consecration": "仪式祝圣：守望者核心与守护符文凝结奥术庇护符",
-  "recipe.earth_magic.machine.leyline_focus_attunement": "仪式调谐：守望者核心与以太结晶共鸣地脉聚焦晶"
+  "recipe.earth_magic.machine.leyline_focus_attunement": "仪式调谐：守望者核心与以太结晶共鸣地脉聚焦晶",
+  "advancement.earth_magic.root.title": "以太觉醒",
+  "advancement.earth_magic.root.desc": "制作奥术法杖引导原始以太魔力。",
+  "advancement.earth_magic.aether_crystal.title": "晶簇共鸣",
+  "advancement.earth_magic.aether_crystal.desc": "采集或培育以太水晶簇。",
+  "advancement.earth_magic.aether_battery.title": "以太蓄能器",
+  "advancement.earth_magic.aether_battery.desc": "建造鎏金玻璃以太电池。",
+  "advancement.earth_magic.ritual_candle.title": "仪式烛环",
+  "advancement.earth_magic.ritual_candle.desc": "点燃仪式蜡烛稳定法阵魔流。",
+  "advancement.earth_magic.rune_stone.title": "黑曜符文碑",
+  "advancement.earth_magic.rune_stone.desc": "镌刻辉光符文石碑。",
+  "advancement.earth_magic.settlement_anchor.title": "奥术聚落锚点",
+  "advancement.earth_magic.settlement_anchor.desc": "竖立悬浮晶体聚落锚点。"
 }

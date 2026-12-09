@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_magic:aether_crystal_cluster"
+    },
+    "title": {
+      "translate": "advancement.earth_magic.aether_crystal.title"
+    },
+    "description": {
+      "translate": "advancement.earth_magic.aether_crystal.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "earth_magic:aether_crystal_cluster"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "earth_magic:magic/root"
+}

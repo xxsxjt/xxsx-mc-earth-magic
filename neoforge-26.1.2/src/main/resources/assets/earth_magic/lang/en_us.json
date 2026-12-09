@@ -422,5 +422,17 @@
   "recipe.earth_magic.machine.aether_battery_assembly": "Rune Carving: Assemble Aether Battery from Rune Copper Plates & Aether Crystal",
   "recipe.earth_magic.machine.arcane_focus_carving": "Rune Carving: Carve Arcane Focus from Jade Housing & Aether Crystal",
   "recipe.earth_magic.machine.arcane_aegis_consecration": "Ritual Pedestal: Consecrate Arcane Aegis Talisman from Watcher Core & Guard Runes",
-  "recipe.earth_magic.machine.leyline_focus_attunement": "Ritual Pedestal: Attune Leyline Focus Crystal from Watcher Core & Aether Crystals"
+  "recipe.earth_magic.machine.leyline_focus_attunement": "Ritual Pedestal: Attune Leyline Focus Crystal from Watcher Core & Aether Crystals",
+  "advancement.earth_magic.root.title": "Awakening the Aether",
+  "advancement.earth_magic.root.desc": "Craft an Arcane Focus to channel raw Aether.",
+  "advancement.earth_magic.aether_crystal.title": "Crystalline Resonance",
+  "advancement.earth_magic.aether_crystal.desc": "Harvest or cultivate an Aether Crystal Cluster.",
+  "advancement.earth_magic.aether_battery.title": "Aether Capacitor",
+  "advancement.earth_magic.aether_battery.desc": "Construct a gilded Aether Battery.",
+  "advancement.earth_magic.ritual_candle.title": "Circle of Candlelight",
+  "advancement.earth_magic.ritual_candle.desc": "Light Ritual Candles to stabilize arcane ceremonies.",
+  "advancement.earth_magic.rune_stone.title": "Etched in Obsidian",
+  "advancement.earth_magic.rune_stone.desc": "Inscribe a glowing Rune Stone.",
+  "advancement.earth_magic.settlement_anchor.title": "Arcane Bastion",
+  "advancement.earth_magic.settlement_anchor.desc": "Raise a floating Settlement Anchor."
 }

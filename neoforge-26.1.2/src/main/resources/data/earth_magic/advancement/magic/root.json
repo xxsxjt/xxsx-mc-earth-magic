@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_magic:arcane_focus"
+    },
+    "title": {
+      "translate": "advancement.earth_magic.root.title"
+    },
+    "description": {
+      "translate": "advancement.earth_magic.root.desc"
+    },
+    "frame": "task",
+    "background": "minecraft:block/amethyst_block",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "earth_magic:arcane_focus"
+          }
+        ]
+      }
+    }
+  }
+}

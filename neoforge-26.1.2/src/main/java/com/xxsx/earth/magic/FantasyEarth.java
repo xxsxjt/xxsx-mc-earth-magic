@@ -316,7 +316,7 @@ public class FantasyEarth {
                 .strength(strength, strength * 2.0F)
                 .requiresCorrectToolForDrops()
                 .lightLevel(s -> 9)
-                .sound(sound));
+                .sound(sound).noOcclusion());
         DeferredItem<?> item = ITEMS.registerItem(id,
                 props -> new MagicBlockItem(block.get(), props, hintKey),
                 props -> props);

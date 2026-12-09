@@ -1,6 +1,375 @@
 {
-  "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "earth_magic:block/aether_crystal_cluster"
-  }
+    "base": "minecraft:block/deepslate",
+    "am": "minecraft:block/amethyst_block",
+    "cyan": "minecraft:block/light_blue_stained_glass",
+    "glow": "minecraft:block/sea_lantern",
+    "particle": "minecraft:block/deepslate"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    }
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        2.5,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#base"
+        },
+        "south": {
+          "texture": "#base"
+        },
+        "east": {
+          "texture": "#base"
+        },
+        "west": {
+          "texture": "#base"
+        },
+        "up": {
+          "texture": "#base"
+        },
+        "down": {
+          "texture": "#base"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        2,
+        6
+      ],
+      "to": [
+        10,
+        15,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#am"
+        },
+        "south": {
+          "texture": "#am"
+        },
+        "east": {
+          "texture": "#am"
+        },
+        "west": {
+          "texture": "#am"
+        },
+        "up": {
+          "texture": "#am"
+        },
+        "down": {
+          "texture": "#am"
+        }
+      }
+    },
+    {
+      "from": [
+        6.8,
+        14,
+        6.8
+      ],
+      "to": [
+        9.2,
+        16,
+        9.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glow"
+        },
+        "south": {
+          "texture": "#glow"
+        },
+        "east": {
+          "texture": "#glow"
+        },
+        "west": {
+          "texture": "#glow"
+        },
+        "up": {
+          "texture": "#glow"
+        },
+        "down": {
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        2,
+        5
+      ],
+      "to": [
+        6,
+        11,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cyan"
+        },
+        "south": {
+          "texture": "#cyan"
+        },
+        "east": {
+          "texture": "#cyan"
+        },
+        "west": {
+          "texture": "#cyan"
+        },
+        "up": {
+          "texture": "#cyan"
+        },
+        "down": {
+          "texture": "#cyan"
+        }
+      },
+      "rotation": {
+        "origin": [
+          4.5,
+          2,
+          6.5
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        10,
+        2,
+        8
+      ],
+      "to": [
+        13,
+        10,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#am"
+        },
+        "south": {
+          "texture": "#am"
+        },
+        "east": {
+          "texture": "#am"
+        },
+        "west": {
+          "texture": "#am"
+        },
+        "up": {
+          "texture": "#am"
+        },
+        "down": {
+          "texture": "#am"
+        }
+      },
+      "rotation": {
+        "origin": [
+          11.5,
+          2,
+          9.5
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        6,
+        2,
+        2.5
+      ],
+      "to": [
+        9,
+        9.5,
+        5.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cyan"
+        },
+        "south": {
+          "texture": "#cyan"
+        },
+        "east": {
+          "texture": "#cyan"
+        },
+        "west": {
+          "texture": "#cyan"
+        },
+        "up": {
+          "texture": "#cyan"
+        },
+        "down": {
+          "texture": "#cyan"
+        }
+      },
+      "rotation": {
+        "origin": [
+          7.5,
+          2,
+          4
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        7,
+        2,
+        10.5
+      ],
+      "to": [
+        10,
+        10.5,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#am"
+        },
+        "south": {
+          "texture": "#am"
+        },
+        "east": {
+          "texture": "#am"
+        },
+        "west": {
+          "texture": "#am"
+        },
+        "up": {
+          "texture": "#am"
+        },
+        "down": {
+          "texture": "#am"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8.5,
+          2,
+          12
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    }
+  ]
 }
