@@ -23,5 +23,8 @@
       }
     }
   },
-  "parent": "earth_magic:magic/ritual_candle"
+  "parent": "earth_magic:magic/ritual_candle",
+  "rewards": {
+    "experience": 100
+  }
 }

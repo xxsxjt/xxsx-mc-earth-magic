@@ -1,5 +1,6 @@
 package com.xxsx.earth.magic.client;
 
+import net.minecraft.world.phys.AABB;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.xxsx.earth.magic.MagicMachineBlockEntity;
@@ -30,6 +31,12 @@ public final class MagicMachineBlockEntityRenderer
 
     public MagicMachineBlockEntityRenderer(BlockEntityRendererProvider.Context ctx) {
         this.itemModelResolver = ctx.itemModelResolver();
+    }
+
+
+    @Override
+    public AABB getRenderBoundingBox(MagicMachineBlockEntity blockEntity) {
+        return new AABB(blockEntity.getBlockPos()).inflate(0.5D, 1.25D, 0.5D);
     }
 
     @Override

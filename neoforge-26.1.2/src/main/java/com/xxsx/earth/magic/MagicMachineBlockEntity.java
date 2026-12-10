@@ -1,5 +1,8 @@
 package com.xxsx.earth.magic;
 
+import net.minecraft.core.Direction;
+import net.minecraft.world.WorldlyContainer;
+import org.jetbrains.annotations.Nullable;
 import com.xxsx.earth.lore.api.GateResult;
 import com.xxsx.earth.lore.api.Grade;
 import com.xxsx.earth.lore.api.LoreApi;
@@ -29,13 +32,30 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public class MagicMachineBlockEntity extends BaseContainerBlockEntity {
+public class MagicMachineBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
     public static final int SLOT_PRIMARY = 0;
     public static final int SLOT_REAGENT = 1;
     public static final int INPUT_SLOT_COUNT = 2;
     public static final int SLOT_OUTPUT_START = 2;
     public static final int OUTPUT_SLOT_COUNT = 3;
     public static final int SLOT_COUNT = SLOT_OUTPUT_START + OUTPUT_SLOT_COUNT;
+    private static final int[] SLOTS_INPUT = { SLOT_PRIMARY, SLOT_REAGENT };
+    private static final int[] SLOTS_OUTPUT = { SLOT_OUTPUT_START, SLOT_OUTPUT_START + 1, SLOT_OUTPUT_START + 2 };
+
+    @Override
+    public int[] getSlotsForFace(Direction side) {
+        return side == Direction.DOWN ? SLOTS_OUTPUT : SLOTS_INPUT;
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int index, ItemStack stack, @Nullable Direction direction) {
+        return direction != Direction.DOWN && index < SLOT_OUTPUT_START;
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
+        return direction == Direction.DOWN && index >= SLOT_OUTPUT_START;
+    }
     public static final int DATA_COUNT = 9;
     private static final int INVENTORY_VERSION = 2;
     public static final int ALCHEMY_HEAT_PER_FIELD = 10;
