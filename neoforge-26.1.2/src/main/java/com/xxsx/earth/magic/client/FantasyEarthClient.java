@@ -88,6 +88,7 @@ public final class FantasyEarthClient {
         event.registerEntityRenderer(FantasyEarth.CRYSTAL_ARMORED_SPIDER.get(), CrystalSpiderRenderer::new);
         event.registerEntityRenderer(FantasyEarth.ARCANE_SETTLER.get(), ArcaneSettlerRenderer::new);
         event.registerEntityRenderer(FantasyEarth.CONTRACT_GOLEM.get(), ContractGolemRenderer::new);
+        event.registerBlockEntityRenderer(FantasyEarth.MAGIC_MACHINE_BLOCK_ENTITY.get(), MagicMachineBlockEntityRenderer::new);
     }
 
     private static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {

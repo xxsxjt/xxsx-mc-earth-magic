@@ -1,5 +1,8 @@
 package com.xxsx.earth.magic;
 
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -84,5 +87,12 @@ public class AetherBatteryBlock extends Block {
                     ArcanaPower.format(stored), ArcanaPower.format(CAPACITY_AEU)).withStyle(ChatFormatting.AQUA));
         }
         return InteractionResult.SUCCESS_SERVER;
+    }
+
+    private static final VoxelShape BATTERY_SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 15.0D, 14.0D);
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return BATTERY_SHAPE;
     }
 }

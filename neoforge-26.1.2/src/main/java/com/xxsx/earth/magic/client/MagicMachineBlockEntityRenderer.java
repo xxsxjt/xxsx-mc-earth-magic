@@ -1,0 +1,68 @@
+package com.xxsx.earth.magic.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import com.xxsx.earth.magic.MagicMachineBlockEntity;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Live 3D BlockEntityRenderer for Earth: Magic workstations (Alchemy Table, Rune Carving Table, Ritual Altar).
+ */
+public final class MagicMachineBlockEntityRenderer
+        implements BlockEntityRenderer<MagicMachineBlockEntity, MagicMachineBlockEntityRenderer.MagicRenderState> {
+
+    private static final int FULLBRIGHT = 0x00F000F0;
+    private final ItemModelResolver itemModelResolver;
+
+    public MagicMachineBlockEntityRenderer(BlockEntityRendererProvider.Context ctx) {
+        this.itemModelResolver = ctx.itemModelResolver();
+    }
+
+    @Override
+    public MagicRenderState createRenderState() {
+        return new MagicRenderState();
+    }
+
+    @Override
+    public void extractRenderState(MagicMachineBlockEntity be, MagicRenderState state, float partialTick, Vec3 cameraPos,
+                                   @Nullable ModelFeatureRenderer.CrumblingOverlay crumbling) {
+        BlockEntityRenderState.extractBase(be, state, crumbling);
+        long gameTime = be.getLevel() != null ? be.getLevel().getGameTime() : 0L;
+        state.animTime = gameTime + partialTick;
+        state.item.clear();
+        ItemStack disp = be.getDisplayItem();
+        if (disp.isEmpty()) disp = new ItemStack(Items.AMETHYST_SHARD);
+        itemModelResolver.updateForTopItem(state.item, disp, ItemDisplayContext.FIXED, be.getLevel(), null, 0);
+    }
+
+    @Override
+    public void submit(MagicRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        if (state.item.isEmpty()) return;
+        poseStack.pushPose();
+        float bob = Mth.sin(state.animTime * 0.1F) * 0.04F;
+        poseStack.translate(0.5F, 1.06F + bob, 0.5F);
+        poseStack.mulPose(Axis.YP.rotationDegrees((state.animTime * 3.2F) % 360.0F));
+        poseStack.scale(0.38F, 0.38F, 0.38F);
+        state.item.submit(poseStack, collector, FULLBRIGHT, OverlayTexture.NO_OVERLAY, 0);
+        poseStack.popPose();
+    }
+
+    public static final class MagicRenderState extends BlockEntityRenderState {
+        public float animTime;
+        public final ItemStackRenderState item = new ItemStackRenderState();
+    }
+}

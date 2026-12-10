@@ -8,6 +8,9 @@
     "earth_magic:arcane_focus_mat",
     "earth_magic:aether_battery",
     "earth_magic:rune_stone",
-    "earth_magic:offering_bowl"
+    "earth_magic:offering_bowl",
+    "earth_magic:ritual_candle",
+    "earth_magic:ritual_circle_marker",
+    "earth_magic:settlement_anchor"
   ]
 }
