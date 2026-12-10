@@ -105,10 +105,7 @@ public class MagicMachineBlock extends Block implements EntityBlock {
 
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        if (level.getBlockEntity(pos) instanceof MagicMachineBlockEntity machine) {
-            Containers.dropContents(level, pos, (Container) machine);
-            level.updateNeighbourForOutputSignal(pos, this);
-        }
+        level.updateNeighbourForOutputSignal(pos, this);
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
