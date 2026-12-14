@@ -11,7 +11,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.ChatFormatting;
 import net.minecraft.world.item.Items;
+import java.util.ArrayList;
 
 import java.util.List;
 import java.util.Optional;
@@ -24,6 +26,16 @@ public class MagicMachineScreen extends AbstractContainerScreen<MagicMachineMenu
     private static final int WARNING = 0xFFE07A55;
     private static final int OK = 0xFF65B7A7;
     private static final int MUTED = 0xFF8D9194;
+    private static final int GUIDE_W = 128;
+    private static final int GUIDE_H = 166;
+    private static final int GUIDE_PER_PAGE = 5;
+
+    private boolean showGuide;
+    private int guidePage;
+    private Button guidePrevBtn;
+    private Button guideNextBtn;
+    private ItemStack hoveredGuideStack = ItemStack.EMPTY;
+    private MagicMachineBlock.Recipe hoveredGuideRecipe;
 
     public MagicMachineScreen(MagicMachineMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -39,12 +51,52 @@ public class MagicMachineScreen extends AbstractContainerScreen<MagicMachineMenu
         addRenderableWidget(Button.builder(Component.empty(), b -> cycleRedstoneMode())
                 .bounds(this.leftPos + 7, this.topPos + 59, 18, 18)
                 .build());
+        addRenderableWidget(Button.builder(Component.literal("?"), button -> {
+                    this.showGuide = !this.showGuide;
+                    this.guidePage = 0;
+                    updateGuideButtons();
+                })
+                .bounds(this.leftPos + this.imageWidth - 59, this.topPos + 4, 15, 14)
+                .build());
         addRenderableWidget(Button.builder(Component.translatable("screen.earth_magic.button.handbook"), button -> {
                     this.onClose();
                     FantasyEarthClient.openHandbook();
                 })
                 .bounds(this.leftPos + this.imageWidth - 42, this.topPos + 4, 34, 14)
                 .build());
+        int gx = guideX();
+        int gy = this.topPos;
+        this.guidePrevBtn = addRenderableWidget(Button.builder(Component.literal("<"), b -> {
+                    if (this.guidePage > 0) this.guidePage--;
+                    updateGuideButtons();
+                }).bounds(gx + 6, gy + 145, 22, 15).build());
+        this.guideNextBtn = addRenderableWidget(Button.builder(Component.literal(">"), b -> {
+                    if (this.guidePage + 1 < totalGuidePages()) this.guidePage++;
+                    updateGuideButtons();
+                }).bounds(gx + GUIDE_W - 28, gy + 145, 22, 15).build());
+        updateGuideButtons();
+    }
+
+    private int guideX() {
+        return this.leftPos + this.imageWidth + 4 + GUIDE_W <= this.width
+                ? this.leftPos + this.imageWidth + 4
+                : Math.max(2, this.leftPos - GUIDE_W - 4);
+    }
+
+    private List<MagicMachineBlock.Recipe> guideRecipes() {
+        return MagicMachineBlock.recipesFor(this.menu.kind());
+    }
+
+    private int totalGuidePages() {
+        return Math.max(1, (guideRecipes().size() + GUIDE_PER_PAGE - 1) / GUIDE_PER_PAGE);
+    }
+
+    private void updateGuideButtons() {
+        if (this.guidePrevBtn == null || this.guideNextBtn == null) return;
+        this.guidePrevBtn.visible = this.showGuide;
+        this.guideNextBtn.visible = this.showGuide;
+        this.guidePrevBtn.active = this.guidePage > 0;
+        this.guideNextBtn.active = this.guidePage + 1 < totalGuidePages();
     }
 
     @Override
@@ -68,6 +120,11 @@ public class MagicMachineScreen extends AbstractContainerScreen<MagicMachineMenu
         super.extractRenderState(g, mouseX, mouseY, delta);
         drawRedstoneIcon(g);
         drawStatus(g);
+        this.hoveredGuideStack = ItemStack.EMPTY;
+        this.hoveredGuideRecipe = null;
+        if (this.showGuide) {
+            drawRecipeGuide(g, mouseX, mouseY);
+        }
         drawTooltips(g, mouseX, mouseY);
     }
 
@@ -227,7 +284,88 @@ public class MagicMachineScreen extends AbstractContainerScreen<MagicMachineMenu
         };
     }
 
+    private void drawRecipeGuide(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        Palette palette = palette();
+        int gx = guideX();
+        int gy = this.topPos;
+        g.fill(gx, gy, gx + GUIDE_W, gy + GUIDE_H, palette.frame);
+        g.fill(gx + 2, gy + 2, gx + GUIDE_W - 2, gy + GUIDE_H - 2, 0xFF1A2024);
+        g.outline(gx, gy, GUIDE_W, GUIDE_H, palette.outline);
+        g.text(this.font, Component.translatable("screen.earth_magic.guide.title"), gx + 6, gy + 6, 0xFFE8DFC8, false);
+        g.fill(gx + 4, gy + 17, gx + GUIDE_W - 4, gy + 18, palette.divider);
+
+        List<MagicMachineBlock.Recipe> recipes = guideRecipes();
+        if (recipes.isEmpty()) {
+            g.text(this.font, Component.translatable("screen.earth_magic.guide.empty"), gx + 8, gy + 30, MUTED, false);
+            return;
+        }
+        int cycle = (int) ((System.currentTimeMillis() / 1200L) & 0x7FFF);
+        int start = this.guidePage * GUIDE_PER_PAGE;
+        int end = Math.min(recipes.size(), start + GUIDE_PER_PAGE);
+        for (int i = start; i < end; i++) {
+            MagicMachineBlock.Recipe r = recipes.get(i);
+            int rowY = gy + 22 + (i - start) * 24;
+            boolean rowHover = mouseX >= gx + 4 && mouseX < gx + GUIDE_W - 4 && mouseY >= rowY && mouseY < rowY + 22;
+            g.fill(gx + 4, rowY, gx + GUIDE_W - 4, rowY + 22, rowHover ? 0xFF2D3A42 : 0xFF222A30);
+            if (rowHover) {
+                this.hoveredGuideRecipe = r;
+            }
+            List<ItemStack> pStacks = r.primaryStacks();
+            List<ItemStack> rStacks = r.reagentStacks();
+            List<ItemStack> oStacks = r.outputStacks();
+            ItemStack inA = pStacks.isEmpty() ? ItemStack.EMPTY : pStacks.get(cycle % pStacks.size());
+            ItemStack inB = rStacks.isEmpty() ? ItemStack.EMPTY : rStacks.get(cycle % rStacks.size());
+            ItemStack out = oStacks.isEmpty() ? ItemStack.EMPTY : oStacks.getFirst();
+
+            drawGuideIcon(g, inA, gx + 7, rowY + 3, mouseX, mouseY);
+            g.text(this.font, "+", gx + 25, rowY + 7, 0xFF9FB0B8, false);
+            drawGuideIcon(g, inB, gx + 33, rowY + 3, mouseX, mouseY);
+            g.text(this.font, "->", gx + 52, rowY + 7, 0xFF65B7A7, false);
+            drawGuideIcon(g, out, gx + 66, rowY + 3, mouseX, mouseY);
+            String badge = "F" + r.minField();
+            g.text(this.font, badge, gx + GUIDE_W - 6 - this.font.width(badge), rowY + 7, 0xFFB8C7CC, false);
+        }
+        String pageStr = (this.guidePage + 1) + "/" + totalGuidePages();
+        g.text(this.font, pageStr, gx + (GUIDE_W - this.font.width(pageStr)) / 2, gy + 149, 0xFFD8E2E6, false);
+    }
+
+    private void drawGuideIcon(GuiGraphicsExtractor g, ItemStack stack, int ix, int iy, int mouseX, int mouseY) {
+        if (stack.isEmpty()) return;
+        g.fill(ix - 1, iy - 1, ix + 17, iy + 17, 0xFF14191D);
+        g.item(stack, ix, iy);
+        g.itemDecorations(this.font, stack, ix, iy);
+        if (mouseX >= ix && mouseX < ix + 16 && mouseY >= iy && mouseY < iy + 16) {
+            this.hoveredGuideStack = stack;
+        }
+    }
+
     private void drawTooltips(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        if (!this.hoveredGuideStack.isEmpty()) {
+            g.setTooltipForNextFrame(this.font, this.hoveredGuideStack, mouseX, mouseY);
+            return;
+        }
+        if (this.hoveredGuideRecipe != null) {
+            List<Component> lines = new ArrayList<>();
+            lines.add(Component.translatable(this.hoveredGuideRecipe.noteKey()).withStyle(ChatFormatting.GOLD));
+            lines.add(Component.translatable("screen.earth_magic.guide.req_field",
+                    effectiveMinField(this.hoveredGuideRecipe)).withStyle(ChatFormatting.AQUA));
+            if (this.hoveredGuideRecipe.requiredTempK() > 0) {
+                lines.add(Component.translatable("screen.earth_magic.guide.req_temp",
+                        this.hoveredGuideRecipe.requiredTempK()).withStyle(ChatFormatting.YELLOW));
+            }
+            if (this.hoveredGuideRecipe.eouPerTick() > 0) {
+                lines.add(Component.translatable("screen.earth_magic.guide.req_eou",
+                        this.hoveredGuideRecipe.eouPerTick()).withStyle(ChatFormatting.GRAY));
+            }
+            g.setComponentTooltipForNextFrame(this.font, lines, mouseX, mouseY);
+            return;
+        }
+        if (this.isHovering(this.imageWidth - 59, 4, 15, 14, mouseX, mouseY)) {
+            g.setComponentTooltipForNextFrame(this.font,
+                    List.of(Component.translatable("screen.earth_magic.guide.toggle").withStyle(ChatFormatting.YELLOW)),
+                    mouseX, mouseY);
+            return;
+        }
         if (isHovering(7, 4, 120, 14, mouseX, mouseY)) {
             g.setComponentTooltipForNextFrame(this.font, List.of(
                     Component.translatable(this.menu.kind().displayNameKey()),

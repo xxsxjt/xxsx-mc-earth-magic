@@ -195,7 +195,7 @@ public final class RunicWatcherLoop {
             sp.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 240, 0, false, true, true));
             AABB pulseBox = sp.getBoundingBox().inflate(4.5D);
             List<LivingEntity> foes = sl.getEntitiesOfClass(LivingEntity.class, pulseBox,
-                    e -> e.isAlive() && e != sp && !(e instanceof Player));
+                    e -> ArcaneSkill.isValidOffensiveTarget(sp, e));
             for (LivingEntity foe : foes) {
                 double dx = foe.getX() - sp.getX();
                 double dz = foe.getZ() - sp.getZ();

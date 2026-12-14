@@ -434,5 +434,11 @@
   "advancement.earth_magic.rune_stone.title": "Etched in Obsidian",
   "advancement.earth_magic.rune_stone.desc": "Inscribe a glowing Rune Stone.",
   "advancement.earth_magic.settlement_anchor.title": "Arcane Bastion",
-  "advancement.earth_magic.settlement_anchor.desc": "Raise a floating Settlement Anchor."
+  "advancement.earth_magic.settlement_anchor.desc": "Raise a floating Settlement Anchor.",
+  "screen.earth_magic.guide.toggle": "Toggle Machine Recipes",
+  "screen.earth_magic.guide.title": "Machine Recipes",
+  "screen.earth_magic.guide.empty": "No recipes",
+  "screen.earth_magic.guide.req_field": "Min Aether Field: %s",
+  "screen.earth_magic.guide.req_temp": "Required Temp: %s K",
+  "screen.earth_magic.guide.req_eou": "Power: %s EOU/t"
 }

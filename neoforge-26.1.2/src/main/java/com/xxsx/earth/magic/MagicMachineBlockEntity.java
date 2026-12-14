@@ -49,7 +49,7 @@ public class MagicMachineBlockEntity extends BaseContainerBlockEntity implements
 
     @Override
     public boolean canPlaceItemThroughFace(int index, ItemStack stack, @Nullable Direction direction) {
-        return direction != Direction.DOWN && index < SLOT_OUTPUT_START;
+        return direction != Direction.DOWN && index < SLOT_OUTPUT_START && canPlaceItem(index, stack);
     }
 
     @Override
@@ -178,6 +178,7 @@ public class MagicMachineBlockEntity extends BaseContainerBlockEntity implements
                 changed = true;
             }
             machine.currentRecipeId = "";
+            LoreMachines.clearFault(machine);
             machine.finishTick(level, pos, state, changed);
             return;
         }
@@ -196,6 +197,9 @@ public class MagicMachineBlockEntity extends BaseContainerBlockEntity implements
                 machine.finishTick(level, pos, state, changed);
                 return;
             }
+            LoreMachines.clearFault(machine);
+        } else {
+            LoreMachines.clearFault(machine);
         }
         if ("construct_awakening".equals(recipe.id()) && machine.structureTier <= 0) {
             machine.processState = ProcessState.FIELD_LOW;

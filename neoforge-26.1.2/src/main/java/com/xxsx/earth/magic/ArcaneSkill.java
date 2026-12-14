@@ -1,6 +1,11 @@
 package com.xxsx.earth.magic;
 
+import com.xxsx.earth.magic.entity.ContractGolemEntity;
 import com.xxsx.earth.magic.entity.ContractableFamiliarEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.golem.AbstractGolem;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -214,7 +219,7 @@ public final class ArcaneSkill {
         }
         AABB box = player.getBoundingBox().inflate(5.5D);
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box,
-                e -> e != player && e.isAlive() && !e.isAlliedTo(player) && !(e instanceof ContractableFamiliarEntity))) {
+                e -> isValidOffensiveTarget(player, e))) {
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 160, 3, false, true, true));
             target.setTicksFrozen(Math.min(target.getTicksRequiredToFreeze() + 80, target.getTicksFrozen() + 120));
             target.hurtServer(level, player.damageSources().magic(), 4.5F + levelValue * 0.4F);
@@ -237,7 +242,7 @@ public final class ArcaneSkill {
         Vec3 look = player.getLookAngle().normalize();
         AABB hitBox = player.getBoundingBox().expandTowards(look.scale(14.0D)).inflate(3.5D);
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, hitBox,
-                        e -> e != player && e.isAlive() && !e.isAlliedTo(player) && !(e instanceof ContractableFamiliarEntity))
+                        e -> isValidOffensiveTarget(player, e))
                 .stream()
                 .sorted(Comparator.comparingDouble(player::distanceToSqr))
                 .limit(3)
@@ -277,6 +282,25 @@ public final class ArcaneSkill {
             if (!player.getInventory().add(copy) && !copy.isEmpty()) {
                 Block.popResource(level, pos, copy);
             }
+        }
+        return true;
+    }
+
+    public static boolean isValidOffensiveTarget(Player caster, LivingEntity target) {
+        if (target == null || !target.isAlive() || target.isSpectator() || target == caster) {
+            return false;
+        }
+        if (target instanceof Player || target.isAlliedTo(caster)) {
+            return false;
+        }
+        if (target instanceof AbstractVillager || target instanceof AbstractGolem) {
+            return false;
+        }
+        if (target instanceof ContractableFamiliarEntity || target instanceof ContractGolemEntity) {
+            return false;
+        }
+        if (target instanceof TamableAnimal tame && tame.isTame()) {
+            return false;
         }
         return true;
     }

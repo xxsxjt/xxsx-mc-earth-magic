@@ -434,5 +434,11 @@
   "advancement.earth_magic.rune_stone.title": "黑曜符文碑",
   "advancement.earth_magic.rune_stone.desc": "镌刻辉光符文石碑。",
   "advancement.earth_magic.settlement_anchor.title": "奥术聚落锚点",
-  "advancement.earth_magic.settlement_anchor.desc": "竖立悬浮晶体聚落锚点。"
+  "advancement.earth_magic.settlement_anchor.desc": "竖立悬浮晶体聚落锚点。",
+  "screen.earth_magic.guide.toggle": "展开 / 收起本机配方图鉴",
+  "screen.earth_magic.guide.title": "本机配方",
+  "screen.earth_magic.guide.empty": "暂无配方",
+  "screen.earth_magic.guide.req_field": "最低以太场强：%s",
+  "screen.earth_magic.guide.req_temp": "所需温度：%s K",
+  "screen.earth_magic.guide.req_eou": "耗能：%s EOU/t"
 }
