@@ -1,31 +1,49 @@
 package com.xxsx.earth.magic;
 
-import com.xxsx.earth.lore.api.GateResult;
-import com.xxsx.earth.lore.api.Grade;
-import com.xxsx.earth.lore.api.GradeAccess;
-import com.xxsx.earth.lore.api.LoreApi;
-import com.xxsx.earth.lore.api.LoreLearnedEvent;
-import com.xxsx.earth.lore.api.LoreMachines;
-import com.xxsx.earth.lore.api.LoreMigrator;
-import com.xxsx.earth.lore.data.LoreText;
-import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
-
+import java.lang.reflect.Method;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 
 /**
- * Bridges earth_magic with earth_lore (03 册 & 15 册 §2):
- * - Registers research condition provider 'aether'
- * - Registers save migrator 'earth_magic:arcana_v1'
- * - Registers RuneItemComponent GradeAccess
- * - Listens to LoreLearnedEvent to grant legacy research levels and bonuses on study/grant
+ * Optional Earth: Lore facade for Earth: Magic (Plan A v0.11.6).
+ * Zero direct lore-mod imports; degrades safely to standalone play when earth_lore is absent.
  */
 public final class FantasyLoreIntegration {
+
+    public interface LoreHooks {
+        void init(IEventBus forgeBus);
+        Item.Properties applyNotesLoreComponent(Item.Properties props, List<Identifier> nodes);
+        InteractionResult useNotesItem(Level level, Player player, InteractionHand hand, ItemStack stack, List<Identifier> defaultNodes);
+        void cancelStudy(ServerPlayer player);
+        boolean knows(ServerPlayer player, Identifier node);
+        List<Identifier> checkMachineProductMissing(BlockEntity be, Object product);
+        void setMachineFault(BlockEntity be, String faultCode, List<Identifier> missing);
+        void clearMachineFault(BlockEntity be);
+        void recordMade(ServerPlayer player, Item item, int count);
+        String capMachineGradeId(BlockEntity be, Object product, String wantedGradeId);
+        Optional<UUID> machineOwner(BlockEntity be);
+        List<MerchantOffer> teachingOffers(ServerLevel level, EntityType<?> entityType);
+    }
+
+    public static final int LITERATURE_USE_DURATION = 72000;
+
     public static final Identifier DISCIPLINE_MAG = Identifier.fromNamespaceAndPath("earth_lore", "mag");
 
     public static final Identifier K_MAG_01_ARCANE_INITIATION = node("arcane_initiation");
@@ -60,11 +78,57 @@ public final class FantasyLoreIntegration {
             K_MAG_05_ARCANE_RESEARCH_5
     };
 
+    private static volatile Boolean testLoreLoadedOverride = null;
+    private static volatile LoreHooks cachedHooks = null;
+    private static volatile boolean hooksResolved = false;
+
     private FantasyLoreIntegration() {
     }
 
     public static Identifier node(String slug) {
-        return Identifier.fromNamespaceAndPath(FantasyEarth.MODID, "mag/" + slug);
+        return Identifier.fromNamespaceAndPath("earth_magic", "mag/" + slug);
+    }
+
+    static void setTestLoreLoadedOverride(Boolean override) {
+        testLoreLoadedOverride = override;
+        cachedHooks = null;
+        hooksResolved = false;
+    }
+
+    public static boolean isLoreLoaded() {
+        Boolean ov = testLoreLoadedOverride;
+        if (ov != null) {
+            return ov;
+        }
+        try {
+            ModList list = ModList.get();
+            if (list != null) {
+                return list.isLoaded("earth_lore");
+            }
+        } catch (Throwable ignored) {
+            // Pure JUnit environment without NeoForge ModList bootstrap.
+        }
+        return false;
+    }
+
+    private static LoreHooks hooks() {
+        if (!isLoreLoaded()) {
+            return null;
+        }
+        if (!hooksResolved) {
+            synchronized (FantasyLoreIntegration.class) {
+                if (!hooksResolved) {
+                    try {
+                        Class<?> cls = Class.forName("com.xxsx.earth.magic.compat.MagicLoreCompat");
+                        cachedHooks = (LoreHooks) cls.getDeclaredConstructor().newInstance();
+                    } catch (Throwable ignored) {
+                        cachedHooks = null;
+                    }
+                    hooksResolved = true;
+                }
+            }
+        }
+        return cachedHooks;
     }
 
     public static Identifier focusNode(ArcaneFocus focus) {
@@ -78,48 +142,31 @@ public final class FantasyLoreIntegration {
         };
     }
 
-    public static LoreText notesLoreText(List<Identifier> nodes) {
-        return new LoreText(nodes, DISCIPLINE_MAG, "arcane_notes", Optional.empty(), "", 0);
+    public static void init(IEventBus forgeBus) {
+        LoreHooks h = hooks();
+        if (h != null) {
+            h.init(forgeBus);
+        }
     }
 
-    public static void init() {
-        LoreApi.registerCondition("aether", (level, pos) -> AetherChunkField.read(level, pos).value());
+    public static Item.Properties applyNotesLoreComponent(Item.Properties props, List<Identifier> nodes) {
+        LoreHooks h = hooks();
+        return h != null ? h.applyNotesLoreComponent(props, nodes) : props;
+    }
 
-        LoreApi.registerMigrator(new LoreMigrator() {
-            @Override
-            public String id() {
-                return "earth_magic:arcana_v1";
-            }
+    public static InteractionResult useLoreNotes(Level level, Player player, InteractionHand hand, ItemStack stack, List<Identifier> defaultNodes) {
+        LoreHooks h = hooks();
+        if (h == null) {
+            return InteractionResult.PASS;
+        }
+        return h.useNotesItem(level, player, hand, stack, defaultNodes);
+    }
 
-            @Override
-            public Set<Identifier> nodesFor(ServerPlayer player) {
-                return computeMigratedNodes(
-                        ArcanaPower.getMagicResearchLevel(player),
-                        ArcanaPower.getArcaneBodyWardLevel(player),
-                        ArcanaPower.getArcaneBreathWardLevel(player));
-            }
-        });
-
-        LoreApi.registerGradeAccess(new GradeAccess() {
-            @Override
-            public Optional<Grade> read(ItemStack stack) {
-                RuneItemComponent rune = stack.get(FantasyEarth.RUNE_ITEM_COMPONENT.get());
-                if (rune == null) {
-                    return Optional.empty();
-                }
-                return Grade.byId(rune.gemGrade());
-            }
-
-            @Override
-            public ItemStack write(ItemStack stack, Grade grade) {
-                RuneItemComponent rune = stack.get(FantasyEarth.RUNE_ITEM_COMPONENT.get());
-                if (rune == null) {
-                    return stack;
-                }
-                stack.set(FantasyEarth.RUNE_ITEM_COMPONENT.get(), rune.withGrade(grade.id()));
-                return stack;
-            }
-        });
+    public static void cancelStudy(ServerPlayer player) {
+        LoreHooks h = hooks();
+        if (h != null) {
+            h.cancelStudy(player);
+        }
     }
 
     public static Set<Identifier> computeMigratedNodes(int magicResearchLevel, int bodyWardLevel, int breathWardLevel) {
@@ -137,64 +184,83 @@ public final class FantasyLoreIntegration {
         return granted;
     }
 
-    public static void onLoreLearned(LoreLearnedEvent event) {
-        if (event.source() == LoreLearnedEvent.Source.MIGRATE) {
-            return;
-        }
-        ServerPlayer player = event.player();
-        Identifier learned = event.node();
-        boolean updated = false;
-        if (K_MAG_01_ARCANE_INITIATION.equals(learned)) {
-            if (ArcanaPower.learnArcaneInitiation(player)) {
-                MagicJourney.complete(player, MagicJourney.Milestone.INITIATION);
-                updated = true;
-            }
-        } else if (K_MAG_02_ARCANE_RESEARCH_2.equals(learned)) {
-            updated = ArcanaPower.ensureMagicResearchLevelAtLeast(player, 2);
-        } else if (K_MAG_03_ARCANE_RESEARCH_3.equals(learned)) {
-            updated = ArcanaPower.ensureMagicResearchLevelAtLeast(player, 3);
-        } else if (K_MAG_04_ARCANE_RESEARCH_4.equals(learned)) {
-            updated = ArcanaPower.ensureMagicResearchLevelAtLeast(player, 4);
-        } else if (K_MAG_05_ARCANE_RESEARCH_5.equals(learned)) {
-            updated = ArcanaPower.ensureMagicResearchLevelAtLeast(player, 5);
-        } else if (K_MAG_07_BODY_WARD.equals(learned)) {
-            updated = ArcanaPower.learnArcaneBodyWardFromLore(player);
-        } else if (K_MAG_08_BREATH_WARD.equals(learned)) {
-            updated = ArcanaPower.learnArcaneBreathWardFromLore(player);
-        } else if (K_MAG_16_EVOCATION.equals(learned)) {
-            updated = ArcanaPower.learnEvocationFromLore(player);
-        } else if (K_MAG_17_ILLUSION.equals(learned)) {
-            updated = ArcanaPower.learnIllusionFromLore(player);
-        } else if (K_MAG_18_TRANSLOCATION.equals(learned)) {
-            updated = ArcanaPower.learnTranslocationFromLore(player);
-        }
-        if (updated) {
-            ArcaneNetwork.sync(player, player.blockPosition(), false);
-        }
-    }
-
     public static boolean knowsInitiation(ServerPlayer player) {
-        return LoreApi.knows(player, K_MAG_01_ARCANE_INITIATION) || ArcanaPower.getMagicResearchLevel(player) >= 1;
+        LoreHooks h = hooks();
+        return (h != null && h.knows(player, K_MAG_01_ARCANE_INITIATION))
+                || ArcanaPower.getMagicResearchLevel(player) >= 1;
     }
 
     public static boolean knowsFocus(ServerPlayer player, ArcaneFocus focus) {
-        return LoreApi.knows(player, focusNode(focus)) || focus.isUnlockedByLegacyTag(player);
+        LoreHooks h = hooks();
+        return (h != null && h.knows(player, focusNode(focus)))
+                || focus.isUnlockedByLegacyTag(player);
     }
 
     public static boolean knowsConstructs(ServerPlayer player) {
-        return LoreApi.knows(player, K_MAG_21_CONSTRUCTS);
+        LoreHooks h = hooks();
+        return h == null || h.knows(player, K_MAG_21_CONSTRUCTS);
     }
 
     public static boolean knowsCustomSpells(ServerPlayer player) {
-        return LoreApi.knows(player, K_MAG_14_FOCI_AND_SCROLLS);
+        LoreHooks h = hooks();
+        return h == null || h.knows(player, K_MAG_14_FOCI_AND_SCROLLS);
     }
 
-    public static GateResult checkMachineProduct(BlockEntity be, Object product) {
-        return LoreMachines.check(be, product);
+    public static List<Identifier> checkMachineProductMissing(BlockEntity be, Object product) {
+        LoreHooks h = hooks();
+        return h == null ? List.of() : h.checkMachineProductMissing(be, product);
     }
 
-    public static Grade capMachineGrade(BlockEntity be, Object product, Grade wanted) {
-        Grade capped = LoreMachines.capGrade(be, product, wanted);
-        return LoreMachines.capGrade(be, FantasyEarth.ALCHEMY_TABLE.get(), capped);
+    public static void setMachineFault(BlockEntity be, String faultCode, List<Identifier> missing) {
+        LoreHooks h = hooks();
+        if (h != null) {
+            h.setMachineFault(be, faultCode, missing);
+        }
+    }
+
+    public static void clearMachineFault(BlockEntity be) {
+        LoreHooks h = hooks();
+        if (h != null) {
+            h.clearMachineFault(be);
+        }
+    }
+
+    public static void recordMade(ServerPlayer player, Item item, int count) {
+        LoreHooks h = hooks();
+        if (h != null) {
+            h.recordMade(player, item, count);
+        }
+    }
+
+    public static String capMachineGradeId(BlockEntity be, Object product, String wantedGradeId) {
+        LoreHooks h = hooks();
+        if (h == null) {
+            return wantedGradeId == null ? "fine" : wantedGradeId;
+        }
+        return h.capMachineGradeId(be, product, wantedGradeId);
+    }
+
+    public static Optional<UUID> machineOwner(BlockEntity be) {
+        LoreHooks h = hooks();
+        return h == null ? Optional.empty() : h.machineOwner(be);
+    }
+
+    public static List<MerchantOffer> teachingOffers(ServerLevel level, EntityType<?> entityType) {
+        LoreHooks h = hooks();
+        return h == null ? List.of() : h.teachingOffers(level, entityType);
+    }
+
+    public static boolean openLoreTreeScreen() {
+        if (!isLoreLoaded()) {
+            return false;
+        }
+        try {
+            Class<?> cls = Class.forName("com.xxsx.earth.magic.compat.MagicLoreClientCompat");
+            Method m = cls.getMethod("openLoreTree", Identifier.class);
+            m.invoke(null, DISCIPLINE_MAG);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 }

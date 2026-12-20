@@ -1,6 +1,6 @@
 package com.xxsx.earth.magic.entity;
 
-import com.xxsx.earth.lore.api.LoreApi;
+import com.xxsx.earth.magic.FantasyLoreIntegration;
 import com.xxsx.earth.magic.ArcaneVfx;
 import com.xxsx.earth.magic.ArcaneFocus;
 import com.xxsx.earth.magic.FantasyEarth;
@@ -273,7 +273,7 @@ public final class ArcaneSettlerEntity extends AbstractVillager {
                 add(offers, Items.EMERALD, 6, createScrollOffer(SpellCatalog.EVOCATION.id()), 6, 7);
             }
         }
-        offers.addAll(LoreApi.teachingOffers(level, getType()));
+        offers.addAll(FantasyLoreIntegration.teachingOffers(level, getType()));
     }
 
     private static ItemStack createScrollOffer(String graphId) {

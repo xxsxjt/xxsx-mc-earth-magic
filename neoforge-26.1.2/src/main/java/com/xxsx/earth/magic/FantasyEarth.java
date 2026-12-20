@@ -1,7 +1,6 @@
 package com.xxsx.earth.magic;
 
 import com.mojang.logging.LogUtils;
-import com.xxsx.earth.lore.registry.LoreContent;
 import com.xxsx.earth.magic.client.FantasyEarthClient;
 import com.xxsx.earth.magic.entity.AetherFoxEntity;
 import com.xxsx.earth.magic.entity.ArcaneSettlerEntity;
@@ -181,22 +180,22 @@ public class FantasyEarth {
 
     public static final DeferredItem<ArcaneNotebookItem> FIELD_ARCANE_NOTEBOOK = ITEMS.registerItem("field_arcane_notebook", ArcaneNotebookItem::new, props -> props.stacksTo(1));
     public static final DeferredItem<ArcaneInitiationNotesItem> ARCANE_INITIATION_NOTES = ITEMS.registerItem("arcane_initiation_notes", ArcaneInitiationNotesItem::new,
-            props -> props.stacksTo(1).component(LoreContent.LORE_TEXT.get(), ArcaneInitiationNotesItem.defaultLoreText()));
+            props -> FantasyLoreIntegration.applyNotesLoreComponent(props.stacksTo(1), java.util.List.of(FantasyLoreIntegration.K_MAG_01_ARCANE_INITIATION)));
     public static final DeferredItem<ArcaneAdaptationNotesItem> ARCANE_BODY_WARD_NOTES = ITEMS.registerItem("arcane_body_ward_notes",
             props -> new ArcaneAdaptationNotesItem(props.stacksTo(1), ArcaneAdaptationNotesItem.Type.BODY_WARD),
-            props -> props.component(LoreContent.LORE_TEXT.get(), ArcaneAdaptationNotesItem.Type.BODY_WARD.defaultLoreText()));
+            props -> FantasyLoreIntegration.applyNotesLoreComponent(props, java.util.List.of(ArcaneAdaptationNotesItem.Type.BODY_WARD.node())));
     public static final DeferredItem<ArcaneAdaptationNotesItem> ARCANE_BREATH_WARD_NOTES = ITEMS.registerItem("arcane_breath_ward_notes",
             props -> new ArcaneAdaptationNotesItem(props.stacksTo(1), ArcaneAdaptationNotesItem.Type.BREATH_WARD),
-            props -> props.component(LoreContent.LORE_TEXT.get(), ArcaneAdaptationNotesItem.Type.BREATH_WARD.defaultLoreText()));
+            props -> FantasyLoreIntegration.applyNotesLoreComponent(props, java.util.List.of(ArcaneAdaptationNotesItem.Type.BREATH_WARD.node())));
     public static final DeferredItem<ArcaneAdaptationNotesItem> EVOCATION_NOTES = ITEMS.registerItem("evocation_notes",
             props -> new ArcaneAdaptationNotesItem(props.stacksTo(1), ArcaneAdaptationNotesItem.Type.EVOCATION),
-            props -> props.component(LoreContent.LORE_TEXT.get(), ArcaneAdaptationNotesItem.Type.EVOCATION.defaultLoreText()));
+            props -> FantasyLoreIntegration.applyNotesLoreComponent(props, java.util.List.of(ArcaneAdaptationNotesItem.Type.EVOCATION.node())));
     public static final DeferredItem<ArcaneAdaptationNotesItem> ILLUSION_NOTES = ITEMS.registerItem("illusion_notes",
             props -> new ArcaneAdaptationNotesItem(props.stacksTo(1), ArcaneAdaptationNotesItem.Type.ILLUSION),
-            props -> props.component(LoreContent.LORE_TEXT.get(), ArcaneAdaptationNotesItem.Type.ILLUSION.defaultLoreText()));
+            props -> FantasyLoreIntegration.applyNotesLoreComponent(props, java.util.List.of(ArcaneAdaptationNotesItem.Type.ILLUSION.node())));
     public static final DeferredItem<ArcaneAdaptationNotesItem> TRANSLOCATION_NOTES = ITEMS.registerItem("translocation_notes",
             props -> new ArcaneAdaptationNotesItem(props.stacksTo(1), ArcaneAdaptationNotesItem.Type.TRANSLOCATION),
-            props -> props.component(LoreContent.LORE_TEXT.get(), ArcaneAdaptationNotesItem.Type.TRANSLOCATION.defaultLoreText()));
+            props -> FantasyLoreIntegration.applyNotesLoreComponent(props, java.util.List.of(ArcaneAdaptationNotesItem.Type.TRANSLOCATION.node())));
     public static final DeferredItem<ArcaneResearchNotesItem> ARCANE_RESEARCH_NOTES = ITEMS.registerItem("arcane_research_notes",
             ArcaneResearchNotesItem::new, props -> props.stacksTo(1));
     public static final DeferredItem<Item> ARCANE_DUST = materialItem("arcane_dust", "tooltip.earth_magic.arcane_dust");
@@ -263,12 +262,11 @@ public class FantasyEarth {
         MENUS.register(modBus);
         FEATURES.register(modBus);
         FantasyEarthParticles.PARTICLE_TYPES.register(modBus);
-        FantasyLoreIntegration.init();
+        FantasyLoreIntegration.init(NeoForge.EVENT_BUS);
         modBus.addListener(ArcaneNetwork::registerPayloads);
         modBus.addListener(this::registerEntityAttributes);
         modBus.addListener(this::registerSpawnPlacements);
         NeoForge.EVENT_BUS.addListener(ArcanaEvents::onPlayerClone);
-        NeoForge.EVENT_BUS.addListener(FantasyLoreIntegration::onLoreLearned);
         NeoForge.EVENT_BUS.addListener(ArcanaPassiveEffects::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(ArcanaPassiveEffects::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(MagicStage5Compat::onOutgoingForgedBladeHit);

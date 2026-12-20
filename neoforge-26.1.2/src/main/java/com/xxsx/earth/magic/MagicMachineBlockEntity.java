@@ -3,10 +3,6 @@ package com.xxsx.earth.magic;
 import net.minecraft.core.Direction;
 import net.minecraft.world.WorldlyContainer;
 import org.jetbrains.annotations.Nullable;
-import com.xxsx.earth.lore.api.GateResult;
-import com.xxsx.earth.lore.api.Grade;
-import com.xxsx.earth.lore.api.LoreApi;
-import com.xxsx.earth.lore.api.LoreMachines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
@@ -178,7 +174,7 @@ public class MagicMachineBlockEntity extends BaseContainerBlockEntity implements
                 changed = true;
             }
             machine.currentRecipeId = "";
-            LoreMachines.clearFault(machine);
+            FantasyLoreIntegration.clearMachineFault(machine);
             machine.finishTick(level, pos, state, changed);
             return;
         }
@@ -189,21 +185,21 @@ public class MagicMachineBlockEntity extends BaseContainerBlockEntity implements
             changed = true;
         }
         if (!recipe.outputs().isEmpty()) {
-            GateResult gate = FantasyLoreIntegration.checkMachineProduct(
+            List<net.minecraft.resources.Identifier> missing = FantasyLoreIntegration.checkMachineProductMissing(
                     machine, recipe.outputs().getFirst().item().get().asItem());
-            if (gate.locked()) {
+            if (!missing.isEmpty()) {
                 machine.processState = ProcessState.LORE_LOCKED;
-                LoreMachines.setFault(machine, "lore_locked", gate.missing());
+                FantasyLoreIntegration.setMachineFault(machine, "lore_locked", missing);
                 machine.finishTick(level, pos, state, changed);
                 return;
             }
-            LoreMachines.clearFault(machine);
+            FantasyLoreIntegration.clearMachineFault(machine);
         } else {
-            LoreMachines.clearFault(machine);
+            FantasyLoreIntegration.clearMachineFault(machine);
         }
         if ("construct_awakening".equals(recipe.id()) && machine.structureTier <= 0) {
             machine.processState = ProcessState.FIELD_LOW;
-            LoreMachines.setFault(machine, "ritual_not_formed", List.of());
+            FantasyLoreIntegration.setMachineFault(machine, "ritual_not_formed", List.of());
             machine.finishTick(level, pos, state, changed);
             return;
         }
@@ -211,7 +207,7 @@ public class MagicMachineBlockEntity extends BaseContainerBlockEntity implements
             machine.temperature = computeAlchemyTemperature(machine.fieldValue);
             if (machine.temperature < recipe.requiredTempK()) {
                 machine.processState = ProcessState.TOO_COLD;
-                LoreMachines.setFault(machine, "too_cold", List.of());
+                FantasyLoreIntegration.setMachineFault(machine, "too_cold", List.of());
                 machine.finishTick(level, pos, state, changed);
                 return;
             }
@@ -224,24 +220,24 @@ public class MagicMachineBlockEntity extends BaseContainerBlockEntity implements
                 double extractable = AetherLedger.extractableField(reading.value(), reading.disturbance());
                 if (extractable + 0.0001D < aeuNeeded) {
                     machine.processState = ProcessState.AETHER_LOW;
-                    LoreMachines.setFault(machine, "aether_low", List.of());
+                    FantasyLoreIntegration.setMachineFault(machine, "aether_low", List.of());
                     machine.finishTick(level, pos, state, changed);
                     return;
                 }
                 AetherChunkField.disturb(level, pos, aeuNeeded);
             }
         }
-        LoreMachines.clearFault(machine);
+        FantasyLoreIntegration.clearMachineFault(machine);
         int requiredField = machine.effectiveMinField(recipe);
         if (reading.value() < requiredField) {
             machine.processState = ProcessState.FIELD_LOW;
-            LoreMachines.setFault(machine, "aether_low", List.of());
+            FantasyLoreIntegration.setMachineFault(machine, "aether_low", List.of());
             machine.finishTick(level, pos, state, changed);
             return;
         }
         if (!machine.canFitOutputs(recipe.outputStacks())) {
             machine.processState = ProcessState.OUTPUT_FULL;
-            LoreMachines.setFault(machine, "output_blocked", List.of());
+            FantasyLoreIntegration.setMachineFault(machine, "output_blocked", List.of());
             machine.finishTick(level, pos, state, changed);
             return;
         }
@@ -260,7 +256,7 @@ public class MagicMachineBlockEntity extends BaseContainerBlockEntity implements
             ServerPlayer onlineOwner = machine.findOnlineOwner(level);
             if (onlineOwner != null) {
                 for (ItemStack outStack : stamped) {
-                    LoreApi.recordMade(onlineOwner, outStack.getItem(), outStack.getCount());
+                    FantasyLoreIntegration.recordMade(onlineOwner, outStack.getItem(), outStack.getCount());
                 }
             }
             AetherChunkField.disturb(level, pos, Math.max(1.0D, requiredField / (machine.structureTier > 0 ? 10.0D : 8.0D)));
@@ -285,8 +281,8 @@ public class MagicMachineBlockEntity extends BaseContainerBlockEntity implements
             } else if (copy.is(FantasyEarth.INSCRIBED_RITUAL_CORE.get())) {
                 copy.set(FantasyEarth.RITUAL_CORE_COMPONENT.get(), RitualCoreComponent.DEFAULT);
             } else if (copy.getItem() instanceof RuneStoneItem runeItem) {
-                Grade capped = FantasyLoreIntegration.capMachineGrade(this, copy.getItem(), Grade.FINE);
-                copy.set(FantasyEarth.RUNE_ITEM_COMPONENT.get(), new RuneItemComponent(runeItem.runeKind(), 1, capped.id()));
+                String cappedId = FantasyLoreIntegration.capMachineGradeId(this, copy.getItem(), "fine");
+                copy.set(FantasyEarth.RUNE_ITEM_COMPONENT.get(), new RuneItemComponent(runeItem.runeKind(), 1, cappedId));
             }
             stamped.add(copy);
         }
@@ -297,7 +293,7 @@ public class MagicMachineBlockEntity extends BaseContainerBlockEntity implements
         if (!(level instanceof ServerLevel serverLevel)) {
             return null;
         }
-        Optional<UUID> ownerId = LoreMachines.owner(this);
+        Optional<UUID> ownerId = FantasyLoreIntegration.machineOwner(this);
         if (ownerId.isEmpty()) {
             return null;
         }

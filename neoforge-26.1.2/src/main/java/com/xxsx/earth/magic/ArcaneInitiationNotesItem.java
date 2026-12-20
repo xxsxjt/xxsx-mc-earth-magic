@@ -1,11 +1,7 @@
 package com.xxsx.earth.magic;
 
-import com.xxsx.earth.lore.api.LoreApi;
-import com.xxsx.earth.lore.api.StudyResult;
-import com.xxsx.earth.lore.data.LoreText;
-import com.xxsx.earth.lore.registry.LoreContent;
-import com.xxsx.earth.lore.study.LiteratureItem;
-import com.xxsx.earth.lore.study.StudyService;
+import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,46 +16,39 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
-import java.util.List;
-import java.util.function.Consumer;
-
 public class ArcaneInitiationNotesItem extends Item {
+
     public ArcaneInitiationNotesItem(Properties properties) {
         super(properties);
-    }
-
-    public static LoreText defaultLoreText() {
-        return FantasyLoreIntegration.notesLoreText(List.of(FantasyLoreIntegration.K_MAG_01_ARCANE_INITIATION));
     }
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!stack.has(LoreContent.LORE_TEXT.get())) {
-            stack.set(LoreContent.LORE_TEXT.get(), defaultLoreText());
+        if (FantasyLoreIntegration.isLoreLoaded()) {
+            return FantasyLoreIntegration.useLoreNotes(
+                    level, player, hand, stack, List.of(FantasyLoreIntegration.K_MAG_01_ARCANE_INITIATION));
         }
         if (level.isClientSide()) {
-            if (!LiteratureItem.clientCanStudy.test(player, stack)) {
-                return InteractionResult.FAIL;
-            }
-            player.startUsingItem(hand);
-            return InteractionResult.CONSUME;
+            return InteractionResult.SUCCESS;
         }
         if (player instanceof ServerPlayer serverPlayer) {
-            StudyResult result = LoreApi.beginStudy(serverPlayer, stack);
-            if (!result.started()) {
-                serverPlayer.sendOverlayMessage(StudyService.failMessage(result));
-                return InteractionResult.FAIL;
+            boolean learned = ArcanaPower.learnArcaneInitiation(serverPlayer);
+            if (learned) {
+                MagicJourney.complete(serverPlayer, MagicJourney.Milestone.INITIATION);
+                ArcaneNetwork.sync(serverPlayer, serverPlayer.blockPosition(), false);
+                if (!serverPlayer.getAbilities().instabuild) {
+                    stack.shrink(1);
+                }
             }
-            player.startUsingItem(hand);
-            return InteractionResult.CONSUME;
+            return InteractionResult.SUCCESS_SERVER;
         }
         return InteractionResult.SUCCESS_SERVER;
     }
 
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity user) {
-        return LiteratureItem.USE_DURATION;
+        return FantasyLoreIntegration.LITERATURE_USE_DURATION;
     }
 
     @Override
@@ -70,7 +59,7 @@ public class ArcaneInitiationNotesItem extends Item {
     @Override
     public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int remainingTime) {
         if (entity instanceof ServerPlayer serverPlayer) {
-            StudyService.cancel(serverPlayer);
+            FantasyLoreIntegration.cancelStudy(serverPlayer);
         }
         return false;
     }

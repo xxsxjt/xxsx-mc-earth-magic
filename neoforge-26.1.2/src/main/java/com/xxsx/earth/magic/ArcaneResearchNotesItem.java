@@ -1,10 +1,7 @@
 package com.xxsx.earth.magic;
 
-import com.xxsx.earth.lore.api.LoreApi;
-import com.xxsx.earth.lore.api.StudyResult;
-import com.xxsx.earth.lore.registry.LoreContent;
-import com.xxsx.earth.lore.study.LiteratureItem;
-import com.xxsx.earth.lore.study.StudyService;
+import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,10 +16,9 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
-import java.util.function.Consumer;
-
 /** F-049 Generic Arcane Research Notes produced at the Research Table for magic nodes without a dedicated note item. */
 public class ArcaneResearchNotesItem extends Item {
+
     public ArcaneResearchNotesItem(Properties properties) {
         super(properties);
     }
@@ -30,35 +26,19 @@ public class ArcaneResearchNotesItem extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!stack.has(LoreContent.LORE_TEXT.get())) {
-            if (player instanceof ServerPlayer serverPlayer) {
-                serverPlayer.sendOverlayMessage(Component.translatable("lore.earth_lore.fail.lore_text_empty")
-                        .withStyle(ChatFormatting.RED));
-            }
-            return InteractionResult.FAIL;
-        }
-        if (level.isClientSide()) {
-            if (!LiteratureItem.clientCanStudy.test(player, stack)) {
-                return InteractionResult.FAIL;
-            }
-            player.startUsingItem(hand);
-            return InteractionResult.CONSUME;
+        if (FantasyLoreIntegration.isLoreLoaded()) {
+            return FantasyLoreIntegration.useLoreNotes(level, player, hand, stack, List.of());
         }
         if (player instanceof ServerPlayer serverPlayer) {
-            StudyResult result = LoreApi.beginStudy(serverPlayer, stack);
-            if (!result.started()) {
-                serverPlayer.sendOverlayMessage(StudyService.failMessage(result));
-                return InteractionResult.FAIL;
-            }
-            player.startUsingItem(hand);
-            return InteractionResult.CONSUME;
+            serverPlayer.sendOverlayMessage(Component.translatable("tooltip.earth_magic.arcane_research_notes")
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
         }
-        return InteractionResult.SUCCESS_SERVER;
+        return InteractionResult.FAIL;
     }
 
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity user) {
-        return LiteratureItem.USE_DURATION;
+        return FantasyLoreIntegration.LITERATURE_USE_DURATION;
     }
 
     @Override
@@ -69,7 +49,7 @@ public class ArcaneResearchNotesItem extends Item {
     @Override
     public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int remainingTime) {
         if (entity instanceof ServerPlayer serverPlayer) {
-            StudyService.cancel(serverPlayer);
+            FantasyLoreIntegration.cancelStudy(serverPlayer);
         }
         return false;
     }

@@ -2,7 +2,6 @@ package com.xxsx.earth.magic.client;
 
 import com.xxsx.earth.magic.client.model.AetherFoxModel;
 import com.xxsx.earth.magic.client.model.ArcaneSettlerModel;
-import com.xxsx.earth.lore.client.LoreTreeScreen;
 import com.xxsx.earth.magic.client.model.CrystalSpiderModel;
 import com.xxsx.earth.magic.client.model.ManaWispModel;
 import com.xxsx.earth.magic.client.model.RuneWolfModel;
@@ -190,7 +189,9 @@ public final class FantasyEarthClient {
         if (Minecraft.getInstance().getConnection() != null) {
             requestAttunementRefresh();
         }
-        Minecraft.getInstance().setScreen(new LoreTreeScreen(FantasyLoreIntegration.DISCIPLINE_MAG));
+        if (!FantasyLoreIntegration.openLoreTreeScreen()) {
+            Minecraft.getInstance().setScreen(new MagicHandbookScreen());
+        }
     }
 
     public static void openCultivationHub(Screen parent) {
